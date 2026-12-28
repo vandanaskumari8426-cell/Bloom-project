@@ -52,8 +52,8 @@ export default function ContactPage() {
                 <Mail className="w-5 h-5 text-[#A64D78] shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold text-[#43243F] block">Support Email</span>
-                  <a href="mailto:bloomcraftstudio@gmail.com" className="text-[#704568] hover:underline">
-                    bloomcraftstudio@gmail.com
+                  <a href="mailto:bloomcraftstudiojhansi@gmail.com" className="text-[#704568] hover:underline">
+                    bloomcraftstudiojhansi@gmail.com
                   </a>
                 </div>
               </div>

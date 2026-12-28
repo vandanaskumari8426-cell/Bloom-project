@@ -13,7 +13,7 @@ router.get('/', async (req: Request, res: Response) => {
         locationCity: 'Jhansi',
         locationState: 'Uttar Pradesh',
         contactPhone: '+919140693061',
-        contactEmail: 'hello@bloomcraft.in',
+        contactEmail: 'bloomcraftstudiojhansi@gmail.com',
         flatShippingRatePaise: 7900,
         freeShippingAbovePaise: 99900,
         isCodEnabled: true,

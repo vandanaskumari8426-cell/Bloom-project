@@ -6,7 +6,7 @@ import { Save, CheckCircle, AlertCircle } from "lucide-react";
 export default function AdminSettingsPage() {
   const [settings, setSettings] = useState({
     businessName: "BloomCraft Studio",
-    supportEmail: "bloomcraftstudio@gmail.com",
+    supportEmail: "bloomcraftstudiojhansi@gmail.com",
     supportPhone: "9876543210",
     instagramUrl: "https://www.instagram.com/bloomcraftstudio_",
     whatsappUrl: "https://wa.me/919876543210",
@@ -28,7 +28,7 @@ export default function AdminSettingsPage() {
         if (json.success && json.data) {
           setSettings({
             businessName: json.data.businessName || "BloomCraft Studio",
-            supportEmail: json.data.supportEmail || "bloomcraftstudio@gmail.com",
+            supportEmail: json.data.supportEmail || "bloomcraftstudiojhansi@gmail.com",
             supportPhone: json.data.supportPhone || "",
             instagramUrl: json.data.instagramUrl || "https://www.instagram.com/bloomcraftstudio_",
             whatsappUrl: json.data.whatsappUrl || "",

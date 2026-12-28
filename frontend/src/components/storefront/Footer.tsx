@@ -125,13 +125,13 @@ export default function Footer() {
               </a>
 
               <a
-                href="mailto:bloomcraftstudio@gmail.com"
+                href="mailto:bloomcraftstudiojhansi@gmail.com"
                 className="flex items-center gap-2 text-xs text-[#F6E4EC] hover:text-white transition group"
               >
                 <div className="p-1.5 rounded-full bg-[#704568] group-hover:bg-[#A64D78] transition">
                   <Mail className="w-4 h-4 text-white" />
                 </div>
-                <span>bloomcraftstudio@gmail.com</span>
+                <span>bloomcraftstudiojhansi@gmail.com</span>
               </a>
             </div>
           </div>

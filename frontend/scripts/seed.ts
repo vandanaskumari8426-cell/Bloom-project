@@ -137,7 +137,7 @@ async function seed() {
   // 2. Seed Business Settings
   await BusinessSettings.create({
     businessName: "BloomCraft Studio",
-    supportEmail: "bloomcraftstudio@gmail.com",
+    supportEmail: "bloomcraftstudiojhansi@gmail.com",
     supportPhone: "+91-9876543210",
     instagramUrl: "https://www.instagram.com/bloomcraftstudio_",
     whatsappUrl: "https://wa.me/919876543210",
