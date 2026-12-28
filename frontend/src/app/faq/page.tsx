@@ -14,7 +14,7 @@ const FAQS = [
   },
   {
     q: "Can I customize the flower colors or bouquet size?",
-    a: "Yes, absolutely! You can choose custom colors on the product page or submit a detailed bespoke inquiry via our 'Create a Custom Gift' form.",
+    a: "Yes, absolutely! You can mention preferred colours in your order note at checkout or submit a detailed bespoke inquiry via our 'Create a Custom Gift' form.",
   },
   {
     q: "How can I track my package after placing an order?",

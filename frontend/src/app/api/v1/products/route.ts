@@ -62,15 +62,22 @@ export async function GET(req: NextRequest) {
       .skip((page - 1) * limit)
       .limit(limit);
 
-    return NextResponse.json({
-      success: true,
-      data: products,
-      pagination: {
-        total,
-        page,
-        pages: Math.ceil(total / limit),
+    return NextResponse.json(
+      {
+        success: true,
+        data: products,
+        pagination: {
+          total,
+          page,
+          pages: Math.ceil(total / limit),
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error: any) {
     return NextResponse.json(
       { error: { code: "INTERNAL_ERROR", message: error.message || "Failed to fetch products" } },

@@ -9,7 +9,14 @@ export async function GET() {
   try {
     await dbConnect();
     const categories = await Category.find({ isActive: true }).sort({ sortOrder: 1, name: 1 });
-    return NextResponse.json({ success: true, data: categories });
+    return NextResponse.json(
+      { success: true, data: categories },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=600",
+        },
+      }
+    );
   } catch (error: any) {
     return NextResponse.json(
       { error: { code: "INTERNAL_ERROR", message: error.message || "Failed to fetch categories" } },

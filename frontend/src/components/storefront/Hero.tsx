@@ -67,7 +67,7 @@ export default function Hero() {
               style={{ position: "relative" }}
             >
               <Image
-                src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=800&q=80"
+                src="https://res.cloudinary.com/vy7wnxol/image/upload/v1798435368/bloomcraft_products/j8ffsal2it4jj8hrm3z8.jpg"
                 alt="Handcrafted pipe cleaner floral bouquet"
                 fill
                 priority
@@ -75,15 +75,18 @@ export default function Hero() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#43243F]/60 via-transparent to-transparent" />
               
-              <div className="absolute bottom-6 left-6 right-6 text-white bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-lg border border-white/50 text-[#261F26]">
+              <Link
+                href="/products/lavender-bouquet"
+                className="absolute bottom-6 left-6 right-6 text-white bg-white/90 backdrop-blur-md p-4 rounded-2xl shadow-lg border border-white/50 text-[#261F26] hover:bg-white transition"
+              >
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#A64D78]">Signature Craft</span>
-                    <h3 className="font-serif font-bold text-base text-[#43243F]">Eternal Lavender Bloom</h3>
+                    <h3 className="font-serif font-bold text-base text-[#43243F]">Lavender Bouquet</h3>
                   </div>
-                  <span className="font-serif font-bold text-lg text-[#704568]">₹799</span>
+                  <span className="font-serif font-bold text-lg text-[#704568]">₹550</span>
                 </div>
-              </div>
+              </Link>
             </div>
           </div>
         </div>

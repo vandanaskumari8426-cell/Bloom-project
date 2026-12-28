@@ -32,7 +32,7 @@ export default function AboutPage() {
             style={{ position: "relative" }}
           >
             <Image
-              src="https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=800&q=80"
+              src="https://res.cloudinary.com/vy7wnxol/image/upload/v1798435352/bloomcraft_products/o0bl8k3cnqlmmxyk6ve6.jpg"
               alt="Handmade pipe cleaner flowers in Jhansi"
               fill
               className="object-cover"

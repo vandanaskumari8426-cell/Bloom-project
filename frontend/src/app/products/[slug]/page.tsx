@@ -203,7 +203,7 @@ export default function ProductDetailPage({
                 <span className="font-serif text-3xl font-bold text-[#704568]">
                   {formatPaise(currentPricePaise)}
                 </span>
-                <span className="text-xs text-[#6F6670]">Taxes included • Free shipping over ₹999</span>
+                <span className="text-xs text-[#6F6670]">Taxes included • Free promotional shipping</span>
               </div>
             </div>
 
@@ -299,6 +299,7 @@ export default function ProductDetailPage({
               <div className="flex items-center gap-4">
                 <div className="flex items-center border border-[#E5DDE2] rounded-full bg-white px-2 py-1">
                   <button
+                    aria-label="Decrease quantity"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="p-1 hover:text-[#A64D78] text-[#43243F] transition"
                   >
@@ -306,6 +307,7 @@ export default function ProductDetailPage({
                   </button>
                   <span className="px-4 text-sm font-bold text-[#43243F]">{quantity}</span>
                   <button
+                    aria-label="Increase quantity"
                     onClick={() => setQuantity(quantity + 1)}
                     className="p-1 hover:text-[#A64D78] text-[#43243F] transition"
                   >
@@ -318,7 +320,7 @@ export default function ProductDetailPage({
                   className="flex-1 py-3.5 bg-[#704568] hover:bg-[#43243F] text-white font-medium rounded-full shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 group"
                 >
                   <ShoppingBag className="w-4 h-4" />
-                  <span>Add to Basket • {formatPaise(currentPricePaise * quantity)}</span>
+                  <span>Add to Cart • {formatPaise(currentPricePaise * quantity)}</span>
                 </button>
               </div>
 

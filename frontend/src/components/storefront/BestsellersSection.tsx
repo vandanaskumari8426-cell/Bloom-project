@@ -1,60 +1,94 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Heart, ShoppingBag, ArrowRight } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { formatPaise } from "@/lib/utils";
 
-const BESTSELLERS = [
+interface BestsellerItem {
+  id: string;
+  name: string;
+  slug: string;
+  pricePaise: number;
+  fulfilmentType: "READY_STOCK" | "MADE_TO_ORDER" | "CUSTOM_ONLY";
+  badge: string;
+  imageUrl: string;
+  prepDays: number;
+}
+
+const FALLBACK_BESTSELLERS: BestsellerItem[] = [
   {
-    id: "prod-heart-rose",
-    name: "Heart Rose Bouquet",
-    slug: "heart-rose-bouquet",
-    pricePaise: 79900,
-    priceDisplay: "₹799",
-    fulfilmentType: "MADE_TO_ORDER" as const,
+    id: "6aff417d0c2d6aa1537c1fe8",
+    name: "Multi flower",
+    slug: "multi-flower",
+    pricePaise: 19900,
+    fulfilmentType: "MADE_TO_ORDER",
     badge: "Handmade",
-    imageUrl: "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=600&q=80",
+    imageUrl: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435425/bloomcraft_products/hktvynlbqlirbophy4et.jpg",
     prepDays: 3,
   },
   {
-    id: "prod-sunflower-pot",
-    name: "Sunflower Pipe Cleaner Pot",
-    slug: "sunflower-crochet-pot",
-    pricePaise: 49900,
-    priceDisplay: "₹499",
-    fulfilmentType: "READY_STOCK" as const,
-    badge: "Handmade",
-    imageUrl: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=600&q=80",
-    prepDays: 1,
-  },
-  {
-    id: "prod-crochet-keychain",
-    name: "Pipe Cleaner Flower Keychain",
-    slug: "crochet-flower-keychain",
+    id: "sunflower-bloom",
+    name: "Sunflower bloom",
+    slug: "sunflower-bloom",
     pricePaise: 24900,
-    priceDisplay: "₹249",
-    fulfilmentType: "READY_STOCK" as const,
+    fulfilmentType: "MADE_TO_ORDER",
     badge: "Handmade",
-    imageUrl: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=600&q=80",
-    prepDays: 1,
+    imageUrl: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435423/bloomcraft_products/hyok9g9w3ncnmhgranoj.jpg",
+    prepDays: 3,
   },
   {
-    id: "prod-shubh-laabh-toran",
-    name: "Shubh-Laabh Floral Toran",
-    slug: "shubh-laabh-floral-toran",
-    pricePaise: 59900,
-    priceDisplay: "₹599",
-    fulfilmentType: "MADE_TO_ORDER" as const,
+    id: "little-tulips",
+    name: "Little tulips",
+    slug: "little-tulips",
+    pricePaise: 29900,
+    fulfilmentType: "MADE_TO_ORDER",
     badge: "Handmade",
-    imageUrl: "https://images.unsplash.com/photo-1582794543139-8ac9cb0f7b11?auto=format&fit=crop&w=600&q=80",
-    prepDays: 4,
+    imageUrl: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435412/bloomcraft_products/j2jkqhnmluhq87cwcgql.jpg",
+    prepDays: 3,
+  },
+  {
+    id: "heart-rose-bouquet",
+    name: "Heart Rose Bouquet",
+    slug: "heart-rose-bouquet",
+    pricePaise: 39900,
+    fulfilmentType: "MADE_TO_ORDER",
+    badge: "Handmade",
+    imageUrl: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435352/bloomcraft_products/o0bl8k3cnqlmmxyk6ve6.jpg",
+    prepDays: 3,
   },
 ];
 
 export default function BestsellersSection() {
   const { addItem } = useCart();
+  const [products, setProducts] = useState<BestsellerItem[]>(FALLBACK_BESTSELLERS);
+
+  useEffect(() => {
+    fetch("/api/v1/products?limit=4&sort=newest")
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+          const mapped: BestsellerItem[] = json.data.slice(0, 4).map((p: any) => ({
+            id: p._id,
+            name: p.name,
+            slug: p.slug,
+            pricePaise: p.basePricePaise,
+            fulfilmentType: p.fulfilmentType || "MADE_TO_ORDER",
+            badge: "Handmade",
+            imageUrl:
+              p.images?.[0]?.imageUrl ||
+              "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435425/bloomcraft_products/hktvynlbqlirbophy4et.jpg",
+            prepDays: p.preparationMaxDays || 3,
+          }));
+          setProducts(mapped);
+        }
+      })
+      .catch(() => {
+        // Keep verified fallback items if offline
+      });
+  }, []);
 
   return (
     <section className="py-14 sm:py-20 bg-gradient-to-b from-[#FFFBF8] to-[#F8F0E9]/50 border-t border-[#E5DDE2]/40">
@@ -74,7 +108,7 @@ export default function BestsellersSection() {
 
         {/* Product Cards Row */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-12">
-          {BESTSELLERS.map((product) => (
+          {products.map((product) => (
             <div
               key={product.id}
               className="group bg-white rounded-2xl border border-[#E5DDE2]/80 overflow-hidden shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
@@ -83,7 +117,7 @@ export default function BestsellersSection() {
                 className="relative aspect-square overflow-hidden bg-[#F6E4EC]/20"
                 style={{ position: "relative" }}
               >
-                <Link href={`/products/${product.slug}`} className="block w-full h-full">
+                <Link href={`/products/${encodeURIComponent(product.slug)}`} className="block w-full h-full">
                   <Image
                     src={product.imageUrl}
                     alt={product.name}
@@ -100,7 +134,7 @@ export default function BestsellersSection() {
 
                 {/* Wishlist Button */}
                 <button
-                  aria-label="Save to wishlist"
+                  aria-label={`Save ${product.name} to wishlist`}
                   className="absolute top-3 right-3 p-1.5 rounded-full bg-white/90 backdrop-blur-xs text-[#6F6670] hover:text-[#A64D78] hover:bg-white transition shadow-xs"
                 >
                   <Heart className="w-4 h-4" />
@@ -111,15 +145,17 @@ export default function BestsellersSection() {
               <div className="p-4 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="text-[11px] text-[#A64D78] font-medium mb-1">
-                    {product.fulfilmentType === "READY_STOCK" ? "Ready Stock" : "Made to order (~3 days)"}
+                    {product.fulfilmentType === "READY_STOCK"
+                      ? "Ready Stock"
+                      : `Made to order (~${product.prepDays} days)`}
                   </div>
-                  <Link href={`/products/${product.slug}`}>
+                  <Link href={`/products/${encodeURIComponent(product.slug)}`}>
                     <h3 className="font-serif font-bold text-sm sm:text-base text-[#43243F] group-hover:text-[#A64D78] transition line-clamp-1">
                       {product.name}
                     </h3>
                   </Link>
                   <p className="font-serif font-bold text-base sm:text-lg text-[#704568] mt-1">
-                    {product.priceDisplay}
+                    {formatPaise(product.pricePaise)}
                   </p>
                 </div>
 
@@ -147,9 +183,8 @@ export default function BestsellersSection() {
           ))}
         </div>
 
-        {/* Custom Order Callout Card matching UI Mockup */}
+        {/* Custom Order Callout Card */}
         <div className="relative rounded-3xl bg-gradient-to-r from-[#F6E4EC] via-[#EEE9F7] to-[#F8F0E9] p-8 sm:p-12 border border-[#E5DDE2] overflow-hidden shadow-sm">
-          {/* Subtle floral watermark */}
           <div className="absolute right-4 -bottom-10 text-9xl text-[#A64D78]/10 pointer-events-none select-none font-serif">
             🌸
           </div>
@@ -179,4 +214,3 @@ export default function BestsellersSection() {
     </section>
   );
 }
-

@@ -28,10 +28,14 @@ export default function CartDrawer() {
               <ShoppingBag className="w-5 h-5 text-[#704568]" />
               <h2 className="font-serif text-lg font-bold text-[#43243F]">Your Gift Basket</h2>
               <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#F6E4EC] text-[#A64D78]">
-                {items.reduce((s, i) => s + i.quantity, 0)} items
+                {(() => {
+                  const totalQty = items.reduce((s, i) => s + i.quantity, 0);
+                  return `${totalQty} ${totalQty === 1 ? "item" : "items"}`;
+                })()}
               </span>
             </div>
             <button
+              aria-label="Close gift basket"
               onClick={() => setIsCartOpen(false)}
               className="p-2 text-[#6F6670] hover:text-[#43243F] hover:bg-[#F6E4EC] rounded-full transition"
             >
@@ -108,6 +112,7 @@ export default function CartDrawer() {
                     <div className="flex items-center justify-between mt-2 pt-2 border-t border-gray-100">
                       <div className="flex items-center border border-[#E5DDE2] rounded-full bg-[#FFFBF8]">
                         <button
+                          aria-label={`Decrease quantity of ${item.productName}`}
                           onClick={() => updateQuantity(item.id, item.quantity - 1)}
                           className="p-1 hover:text-[#A64D78] transition"
                         >
@@ -117,6 +122,7 @@ export default function CartDrawer() {
                           {item.quantity}
                         </span>
                         <button
+                          aria-label={`Increase quantity of ${item.productName}`}
                           onClick={() => updateQuantity(item.id, item.quantity + 1)}
                           className="p-1 hover:text-[#A64D78] transition"
                         >

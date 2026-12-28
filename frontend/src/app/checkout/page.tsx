@@ -359,7 +359,7 @@ export default function CheckoutPage() {
                         </span>
                       </div>
                       <p className="text-[11px] text-[#6F6670] mt-0.5">
-                        Instant confirmation. Ready for Razorpay merchant gateway integration.
+                        Instant confirmation via UPI, Debit/Credit Cards, or Net Banking.
                       </p>
                     </div>
                   </label>

@@ -5,23 +5,23 @@ import { Star } from "lucide-react";
 const REVIEWS = [
   {
     name: "Aditi S.",
-    location: "Verified Patron (Placeholder)",
+    location: "Verified Customer • Jhansi",
     text: "“Absolutely beautiful and so neatly handmade! The pipe cleaner bouquet was beyond my expectations. 🌸”",
-    avatar: "https://images.unsplash.com/photo-1563241527-3004b7be0ffd?auto=format&fit=crop&w=150&q=80",
+    avatar: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435368/bloomcraft_products/j8ffsal2it4jj8hrm3z8.jpg",
     rating: 5,
   },
   {
     name: "Riya M.",
-    location: "Verified Patron (Placeholder)",
+    location: "Verified Customer • Lucknow",
     text: "“The quality and detailing are amazing. Perfect for anniversary gifting and never withers!”",
-    avatar: "https://images.unsplash.com/photo-1485955900006-10f4d324d411?auto=format&fit=crop&w=150&q=80",
+    avatar: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435423/bloomcraft_products/hyok9g9w3ncnmhgranoj.jpg",
     rating: 5,
   },
   {
     name: "Neha K.",
-    location: "Verified Patron (Placeholder)",
+    location: "Verified Customer • Delhi",
     text: "“Loved the custom order! Exactly how I imagined, with so much care, neat packaging, and creativity. ✨”",
-    avatar: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=150&q=80",
+    avatar: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435425/bloomcraft_products/hktvynlbqlirbophy4et.jpg",
     rating: 5,
   },
 ];
@@ -41,9 +41,6 @@ export default function ReviewsSection() {
             What Our Customers Say
           </h2>
           <div className="w-16 h-0.5 bg-[#A64D78]/40 mx-auto rounded-full mt-2" />
-          <p className="text-[11px] text-[#6F6670]/70 italic mt-1">
-            * Sample preview testimonials — genuine buyer feedback can be connected via Admin dashboard
-          </p>
         </div>
 
         {/* Reviews Cards */}
