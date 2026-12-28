@@ -64,23 +64,23 @@ export default function Header() {
       </div>
 
       {/* Main Navbar */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Mobile menu trigger */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-[#43243F] hover:bg-[#F6E4EC] rounded-lg transition"
+          className="md:hidden p-2 text-[#43243F] hover:bg-[#F6E4EC] rounded-lg transition shrink-0"
           aria-label="Open menu"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
 
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="w-8 h-8 rounded-full bg-[#F6E4EC] flex items-center justify-center text-[#704568] text-lg font-serif">
+        <Link href="/" className="flex items-center gap-2 group min-w-0">
+          <div className="w-8 h-8 rounded-full bg-[#F6E4EC] flex items-center justify-center text-[#704568] text-lg font-serif shrink-0">
             🌸
           </div>
-          <div>
-            <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#43243F]">
+          <div className="min-w-0">
+            <span className="font-serif text-base sm:text-2xl font-bold tracking-tight text-[#43243F] whitespace-nowrap block">
               BloomCraft Studio
             </span>
             <span className="hidden sm:block text-[10px] text-[#A64D78] tracking-widest uppercase -mt-1 font-sans">
