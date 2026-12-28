@@ -102,21 +102,24 @@ export default function ProductDetailPage({
         },
       ];
 
-  const handleAddToCart = () => {
-    addItem({
-      productId: product._id,
-      variantId: activeVariant?._id,
-      productName: product.name,
-      variantName: activeVariant?.name,
-      pricePaise: currentPricePaise,
-      quantity,
-      imageUrl: images[activeImageIndex]?.imageUrl || images[0].imageUrl,
-      fulfilmentType: product.fulfilmentType,
-      personalisation: personalisationValues,
-      preparationDays: product.preparationMaxDays || 2,
-    });
+  const handleAddToCart = (e?: React.MouseEvent<HTMLButtonElement>) => {
+    addItem(
+      {
+        productId: product._id,
+        variantId: activeVariant?._id,
+        productName: product.name,
+        variantName: activeVariant?.name,
+        pricePaise: currentPricePaise,
+        quantity,
+        imageUrl: images[activeImageIndex]?.imageUrl || images[0].imageUrl,
+        fulfilmentType: product.fulfilmentType,
+        personalisation: personalisationValues,
+        preparationDays: product.preparationMaxDays || 2,
+      },
+      e?.currentTarget
+    );
     setAddedNotice(true);
-    setTimeout(() => setAddedNotice(false), 3000);
+    setTimeout(() => setAddedNotice(false), 2000);
   };
 
   return (
@@ -317,10 +320,23 @@ export default function ProductDetailPage({
 
                 <button
                   onClick={handleAddToCart}
-                  className="flex-1 py-3.5 bg-[#704568] hover:bg-[#43243F] text-white font-medium rounded-full shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 group"
+                  className={`flex-1 py-3.5 font-medium rounded-full shadow-md hover:shadow-lg transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 group cursor-pointer ${
+                    addedNotice
+                      ? "bg-[#28734D] text-white"
+                      : "bg-[#704568] hover:bg-[#43243F] text-white"
+                  }`}
                 >
-                  <ShoppingBag className="w-4 h-4" />
-                  <span>Add to Cart • {formatPaise(currentPricePaise * quantity)}</span>
+                  {addedNotice ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 animate-check-pop" />
+                      <span>Added to Cart!</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Add to Cart • {formatPaise(currentPricePaise * quantity)}</span>
+                    </>
+                  )}
                 </button>
               </div>
 

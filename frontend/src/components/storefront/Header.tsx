@@ -6,7 +6,7 @@ import { ShoppingBag, Search, Menu, X, Heart, User, LogOut, Package, ShieldCheck
 import { useCart } from "@/context/CartContext";
 
 export default function Header() {
-  const { itemCount, setIsCartOpen } = useCart();
+  const { itemCount, setIsCartOpen, cartBounceKey } = useCart();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -207,13 +207,30 @@ export default function Header() {
 
           {/* Cart trigger */}
           <button
+            id="header-cart-button"
             onClick={() => setIsCartOpen(true)}
             className="relative p-2 text-[#43243F] hover:bg-[#F6E4EC] rounded-full transition"
             aria-label="Cart"
           >
-            <ShoppingBag className="w-5 h-5" />
+            {cartBounceKey > 0 && (
+              <span
+                key={`ring-${cartBounceKey}`}
+                className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#A64D78] animate-cart-ring"
+              />
+            )}
+            <span
+              key={`bag-${cartBounceKey}`}
+              className={`block ${cartBounceKey > 0 ? "animate-cart-bounce" : ""}`}
+            >
+              <ShoppingBag className="w-5 h-5" />
+            </span>
             {itemCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-[#A64D78] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center animate-pulse">
+              <span
+                key={`badge-${cartBounceKey}`}
+                className={`absolute -top-1 -right-1 bg-[#A64D78] text-white text-[11px] font-bold w-5 h-5 rounded-full flex items-center justify-center shadow-sm ${
+                  cartBounceKey > 0 ? "animate-check-pop" : ""
+                }`}
+              >
                 {itemCount}
               </span>
             )}

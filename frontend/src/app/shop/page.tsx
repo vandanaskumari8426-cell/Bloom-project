@@ -4,7 +4,7 @@ import React, { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Filter, ShoppingBag, Heart, Search, X } from "lucide-react";
+import { Filter, ShoppingBag, Heart, Search, X, Check } from "lucide-react";
 import Header from "@/components/storefront/Header";
 import Footer from "@/components/storefront/Footer";
 import CartDrawer from "@/components/storefront/CartDrawer";
@@ -24,8 +24,28 @@ function ShopContent() {
   const [sort, setSort] = useState("newest");
   const [search, setSearch] = useState(initialQuery);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [addedId, setAddedId] = useState<string | null>(null);
 
   const { addItem } = useCart();
+
+  const handleAddToCart = (product: any, primaryImage: string, el: HTMLElement) => {
+    addItem(
+      {
+        productId: product._id,
+        productName: product.name,
+        pricePaise: product.basePricePaise,
+        quantity: 1,
+        imageUrl: primaryImage,
+        fulfilmentType: product.fulfilmentType,
+        preparationDays: product.preparationMaxDays || 2,
+      },
+      el
+    );
+    setAddedId(product._id);
+    setTimeout(() => {
+      setAddedId((prev) => (prev === product._id ? null : prev));
+    }, 1300);
+  };
 
   // Load categories
   useEffect(() => {
@@ -274,21 +294,24 @@ function ShopContent() {
 
                       <div className="pt-3 mt-3 border-t border-gray-100">
                         <button
-                          onClick={() =>
-                            addItem({
-                              productId: product._id,
-                              productName: product.name,
-                              pricePaise: product.basePricePaise,
-                              quantity: 1,
-                              imageUrl: primaryImage,
-                              fulfilmentType: product.fulfilmentType,
-                              preparationDays: product.preparationMaxDays || 2,
-                            })
-                          }
-                          className="w-full py-2 px-3 bg-[#F6E4EC] hover:bg-[#704568] text-[#704568] hover:text-white rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition duration-200"
+                          onClick={(e) => handleAddToCart(product, primaryImage, e.currentTarget)}
+                          className={`w-full py-2 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer ${
+                            addedId === product._id
+                              ? "bg-[#28734D] text-white shadow-sm"
+                              : "bg-[#F6E4EC] hover:bg-[#704568] text-[#704568] hover:text-white"
+                          }`}
                         >
-                          <ShoppingBag className="w-3.5 h-3.5" />
-                          <span>Add to Cart</span>
+                          {addedId === product._id ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 animate-check-pop" />
+                              <span>Added!</span>
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingBag className="w-3.5 h-3.5" />
+                              <span>Add to Cart</span>
+                            </>
+                          )}
                         </button>
                       </div>
                     </div>

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Heart, ShoppingBag, ArrowRight } from "lucide-react";
+import { Heart, ShoppingBag, ArrowRight, Check } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatPaise } from "@/lib/utils";
 
@@ -64,6 +64,26 @@ const FALLBACK_BESTSELLERS: BestsellerItem[] = [
 export default function BestsellersSection() {
   const { addItem } = useCart();
   const [products, setProducts] = useState<BestsellerItem[]>(FALLBACK_BESTSELLERS);
+  const [addedId, setAddedId] = useState<string | null>(null);
+
+  const handleAddToCart = (product: BestsellerItem, el: HTMLElement) => {
+    addItem(
+      {
+        productId: product.id,
+        productName: product.name,
+        pricePaise: product.pricePaise,
+        quantity: 1,
+        imageUrl: product.imageUrl,
+        fulfilmentType: product.fulfilmentType,
+        preparationDays: product.prepDays,
+      },
+      el
+    );
+    setAddedId(product.id);
+    setTimeout(() => {
+      setAddedId((prev) => (prev === product.id ? null : prev));
+    }, 1300);
+  };
 
   useEffect(() => {
     fetch("/api/v1/products?limit=4&sort=newest")
@@ -161,21 +181,24 @@ export default function BestsellersSection() {
 
                 <div className="pt-3 mt-2 border-t border-gray-100">
                   <button
-                    onClick={() =>
-                      addItem({
-                        productId: product.id,
-                        productName: product.name,
-                        pricePaise: product.pricePaise,
-                        quantity: 1,
-                        imageUrl: product.imageUrl,
-                        fulfilmentType: product.fulfilmentType,
-                        preparationDays: product.prepDays,
-                      })
-                    }
-                    className="w-full py-2 px-3 bg-[#F6E4EC] hover:bg-[#704568] text-[#704568] hover:text-white rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition duration-200"
+                    onClick={(e) => handleAddToCart(product, e.currentTarget)}
+                    className={`w-full py-2 px-3 rounded-xl text-xs font-semibold tracking-wide flex items-center justify-center gap-1.5 transition-all duration-200 active:scale-95 cursor-pointer ${
+                      addedId === product.id
+                        ? "bg-[#28734D] text-white shadow-sm"
+                        : "bg-[#F6E4EC] hover:bg-[#704568] text-[#704568] hover:text-white"
+                    }`}
                   >
-                    <ShoppingBag className="w-3.5 h-3.5" />
-                    <span>Add to Cart</span>
+                    {addedId === product.id ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 animate-check-pop" />
+                        <span>Added!</span>
+                      </>
+                    ) : (
+                      <>
+                        <ShoppingBag className="w-3.5 h-3.5" />
+                        <span>Add to Cart</span>
+                      </>
+                    )}
                   </button>
                 </div>
               </div>

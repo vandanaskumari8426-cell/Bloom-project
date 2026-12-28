@@ -21,7 +21,7 @@ export default function CartDrawer() {
       />
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-        <div className="w-screen max-w-md bg-[#FFFBF8] shadow-2xl flex flex-col">
+        <div className="w-screen max-w-md bg-[#FFFBF8] shadow-2xl flex flex-col animate-drawer-slide-in">
           {/* Header */}
           <div className="px-6 py-4 border-b border-[#E5DDE2] flex items-center justify-between bg-white">
             <div className="flex items-center gap-2">
