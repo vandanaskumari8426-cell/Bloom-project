@@ -33,11 +33,13 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
 
-    // If Cloudinary keys are present, upload directly
+    // If real Cloudinary keys are present, upload directly
     if (
       process.env.CLOUDINARY_CLOUD_NAME &&
       process.env.CLOUDINARY_API_KEY &&
-      process.env.CLOUDINARY_API_SECRET
+      process.env.CLOUDINARY_API_SECRET &&
+      !process.env.CLOUDINARY_API_KEY.includes("placeholder") &&
+      !process.env.CLOUDINARY_API_SECRET.includes("placeholder")
     ) {
       const uploadResult = await uploadImage(buffer, folder);
       return NextResponse.json({

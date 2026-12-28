@@ -1,10 +1,14 @@
 import { v2 as cloudinary } from 'cloudinary';
 
-cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-});
+function ensureConfigured() {
+  cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  });
+}
+
+ensureConfigured();
 
 export default cloudinary;
 
@@ -12,6 +16,7 @@ export async function uploadImage(
   fileBuffer: Buffer,
   folder: string = 'bloomcraft'
 ): Promise<{ url: string; publicId: string }> {
+  ensureConfigured();
   return new Promise((resolve, reject) => {
     cloudinary.uploader
       .upload_stream(
@@ -21,7 +26,7 @@ export async function uploadImage(
           allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
           max_bytes: 5 * 1024 * 1024, // 5MB
           transformation: [
-            { quality: 'auto', fetch_format: 'auto' },
+            { width: 1200, crop: 'limit', quality: 'auto', fetch_format: 'auto' },
           ],
         },
         (error, result) => {
@@ -37,6 +42,7 @@ export async function uploadImage(
 }
 
 export async function deleteImage(publicId: string): Promise<void> {
+  ensureConfigured();
   await cloudinary.uploader.destroy(publicId);
 }
 
