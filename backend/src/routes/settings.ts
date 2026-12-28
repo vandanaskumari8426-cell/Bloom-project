@@ -23,15 +23,16 @@ router.get('/', async (req: Request, res: Response) => {
     return res.json({
       success: true,
       data: {
-        storeName: settings.storeName,
-        instagramHandle: settings.instagramHandle,
-        locationCity: settings.locationCity,
-        locationState: settings.locationState,
-        contactPhone: settings.contactPhone,
-        contactEmail: settings.contactEmail,
+        businessName: settings.businessName,
+        supportEmail: settings.supportEmail || 'bloomcraftstudiojhansi@gmail.com',
+        supportPhone: settings.supportPhone,
+        instagramUrl: settings.instagramUrl,
+        whatsappUrl: settings.whatsappUrl,
+        upiId: settings.upiId || 'munmunsoni05-1@okaxis',
+        upiPayeeName: settings.upiPayeeName || 'Munmun Soni',
         flatShippingRatePaise: settings.flatShippingRatePaise,
         freeShippingAbovePaise: settings.freeShippingAbovePaise,
-        isCodEnabled: settings.isCodEnabled,
+        isCodEnabled: false,
       },
     });
   } catch (error: any) {

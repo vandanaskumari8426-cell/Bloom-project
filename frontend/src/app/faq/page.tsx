@@ -21,8 +21,8 @@ const FAQS = [
     a: "Simply visit our 'Track Your Order' page and enter your Order Number (e.g. BC261105...) and the phone number provided at checkout. You will see real-time status from production to courier tracking.",
   },
   {
-    q: "Do you offer Cash on Delivery (COD)?",
-    a: "COD availability is configured based on delivery PIN code and item type. For bespoke personalized creations with custom names, online prepaid payment is required.",
+    q: "What payment methods do you accept? Is Cash on Delivery (COD) available?",
+    a: "All handcrafted orders are 100% prepaid via instant UPI QR payment (Google Pay, PhonePe, Paytm, BHIM). At checkout, simply scan the fixed-amount QR code for your cart total and enter your UPI Transaction ID / UTR. Cash on Delivery (COD) is not available.",
   },
   {
     q: "What if my parcel arrives damaged?",

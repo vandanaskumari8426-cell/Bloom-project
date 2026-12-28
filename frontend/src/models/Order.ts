@@ -75,6 +75,7 @@ export interface IOrder extends Document {
   customerPhoneSnapshot: string;
   customerEmailSnapshot?: string;
   customerNote?: string;
+  upiTransactionId?: string;
   estimatedDispatchDate?: Date;
   trackingCarrier?: string;
   trackingNumber?: string;
@@ -152,6 +153,7 @@ const OrderSchema = new Schema<IOrder>(
     customerPhoneSnapshot: { type: String, required: true },
     customerEmailSnapshot: { type: String },
     customerNote: { type: String },
+    upiTransactionId: { type: String, trim: true },
     estimatedDispatchDate: { type: Date },
     trackingCarrier: { type: String },
     trackingNumber: { type: String },

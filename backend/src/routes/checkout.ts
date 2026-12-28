@@ -14,18 +14,11 @@ router.post('/', async (req: Request, res: Response) => {
       });
     }
 
-    const { customerName, customerPhone, customerEmail, customerNote, shippingAddress, items, paymentMethod } = parsed.data;
+    const { customerName, customerPhone, customerEmail, customerNote, shippingAddress, items, paymentMethod, upiTransactionId } = parsed.data;
 
     const settings = await BusinessSettings.findOne();
     const flatShipping = settings?.flatShippingRatePaise ?? 0;
     const freeShippingThreshold = settings?.freeShippingAbovePaise;
-    const isCodEnabled = settings?.isCodEnabled ?? false;
-
-    if (paymentMethod === 'COD' && !isCodEnabled) {
-      return res.status(400).json({
-        error: { code: 'METHOD_NOT_ALLOWED', message: 'Cash on Delivery is currently disabled by store management' },
-      });
-    }
 
     let calculatedSubtotalPaise = 0;
     const orderItemsToSnapshot = [];
@@ -116,39 +109,46 @@ router.post('/', async (req: Request, res: Response) => {
     }
 
     const orderNumber = generateOrderNumber();
+    const orderStatus = upiTransactionId ? 'PLACED' : 'PENDING_PAYMENT';
+    const paymentStatus = upiTransactionId ? 'PENDING' : 'UNPAID';
     const order = await Order.create({
       orderNumber,
       customerId: customer._id,
-      customerEmail: customerEmail || undefined,
-      customerNote,
-      shippingAddress,
-      items: orderItemsToSnapshot,
+      source: 'WEBSITE',
+      orderStatus,
+      paymentStatus,
       subtotalPaise: calculatedSubtotalPaise,
-      shippingFeePaise: shippingPaise,
+      shippingPaise: shippingPaise,
       discountPaise: 0,
       totalPaise,
       currency: 'INR',
-      fulfilmentStatus: 'PLACED',
-      paymentStatus: paymentMethod === 'COD' ? 'UNPAID' : 'PENDING',
-      orderSource: 'STOREFRONT',
-      paymentMethod,
-      targetDispatchDate: maxPrepDays > 0 ? new Date(Date.now() + maxPrepDays * 24 * 60 * 60 * 1000) : undefined,
-      timeline: [
+      shippingAddressSnapshot: shippingAddress,
+      customerNameSnapshot: customerName,
+      customerPhoneSnapshot: customerPhone,
+      customerEmailSnapshot: customerEmail || undefined,
+      customerNote,
+      upiTransactionId: upiTransactionId || undefined,
+      estimatedDispatchDate: new Date(Date.now() + (maxPrepDays || 2) * 24 * 60 * 60 * 1000),
+      items: orderItemsToSnapshot,
+      statusHistory: [
         {
-          status: 'PLACED',
-          message: 'Order placed by patron via online storefront.',
-          timestamp: new Date(),
+          toStatus: orderStatus,
+          note: upiTransactionId
+            ? `Order placed via UPI QR payment (UTR: ${upiTransactionId})`
+            : 'Order created via website checkout with UPI online payment',
+          createdAt: new Date(),
         },
       ],
     });
 
     const payment = await Payment.create({
       orderId: order._id,
-      paymentMethod,
-      provider: paymentMethod === 'COD' ? 'MANUAL_UPI' : 'RAZORPAY',
+      provider: 'UPI_QR',
+      providerPaymentId: upiTransactionId || undefined,
       amountPaise: totalPaise,
       currency: 'INR',
-      status: paymentMethod === 'COD' ? 'PENDING' : 'INITIATED',
+      status: upiTransactionId ? 'AUTHORIZED' : 'CREATED',
+      method: 'UPI',
     });
 
     return res.status(201).json({
@@ -157,9 +157,10 @@ router.post('/', async (req: Request, res: Response) => {
         orderId: order._id,
         orderNumber: order.orderNumber,
         totalPaise: order.totalPaise,
-        fulfilmentStatus: order.fulfilmentStatus,
+        orderStatus: order.orderStatus,
         paymentStatus: order.paymentStatus,
-        paymentMethod: order.paymentMethod,
+        paymentMethod,
+        upiTransactionId: order.upiTransactionId,
         paymentId: payment._id,
       },
     });

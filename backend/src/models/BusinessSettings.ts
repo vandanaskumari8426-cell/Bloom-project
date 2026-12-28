@@ -7,6 +7,8 @@ export interface IBusinessSettings extends Document {
   supportPhone?: string;
   instagramUrl?: string;
   whatsappUrl?: string;
+  upiId?: string;
+  upiPayeeName?: string;
   currency: string;
   shippingPolicy?: string;
   returnPolicy?: string;
@@ -28,6 +30,8 @@ const BusinessSettingsSchema = new Schema<IBusinessSettings>(
     supportPhone: { type: String },
     instagramUrl: { type: String, default: 'https://www.instagram.com/bloomcraftstudio_' },
     whatsappUrl: { type: String },
+    upiId: { type: String, default: 'munmunsoni05-1@okaxis' },
+    upiPayeeName: { type: String, default: 'Munmun Soni' },
     currency: { type: String, default: 'INR' },
     shippingPolicy: { type: String, default: 'TODO: Configure shipping policy before launch.' },
     returnPolicy: { type: String, default: 'TODO: Configure return policy before launch.' },

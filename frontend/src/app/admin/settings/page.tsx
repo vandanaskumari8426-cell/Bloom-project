@@ -10,9 +10,10 @@ export default function AdminSettingsPage() {
     supportPhone: "9876543210",
     instagramUrl: "https://www.instagram.com/bloomcraftstudio_",
     whatsappUrl: "https://wa.me/919876543210",
+    upiId: "munmunsoni05-1@okaxis",
+    upiPayeeName: "Munmun Soni",
     flatShippingRateRupees: "0",
     freeShippingAboveRupees: "999",
-    isCodEnabled: false,
     shippingPolicy: "",
     returnPolicy: "",
   });
@@ -32,11 +33,12 @@ export default function AdminSettingsPage() {
             supportPhone: json.data.supportPhone || "",
             instagramUrl: json.data.instagramUrl || "https://www.instagram.com/bloomcraftstudio_",
             whatsappUrl: json.data.whatsappUrl || "",
+            upiId: json.data.upiId || "munmunsoni05-1@okaxis",
+            upiPayeeName: json.data.upiPayeeName || "Munmun Soni",
             flatShippingRateRupees: ((json.data.flatShippingRatePaise || 0) / 100).toString(),
             freeShippingAboveRupees: json.data.freeShippingAbovePaise
               ? (json.data.freeShippingAbovePaise / 100).toString()
               : "999",
-            isCodEnabled: json.data.isCodEnabled || false,
             shippingPolicy: json.data.shippingPolicy || "",
             returnPolicy: json.data.returnPolicy || "",
           });
@@ -58,9 +60,11 @@ export default function AdminSettingsPage() {
         supportPhone: settings.supportPhone,
         instagramUrl: settings.instagramUrl,
         whatsappUrl: settings.whatsappUrl,
+        upiId: settings.upiId,
+        upiPayeeName: settings.upiPayeeName,
         flatShippingRatePaise: Math.round(parseFloat(settings.flatShippingRateRupees || "0") * 100),
         freeShippingAbovePaise: Math.round(parseFloat(settings.freeShippingAboveRupees || "0") * 100),
-        isCodEnabled: settings.isCodEnabled,
+        isCodEnabled: false,
         shippingPolicy: settings.shippingPolicy,
         returnPolicy: settings.returnPolicy,
       };
@@ -86,7 +90,7 @@ export default function AdminSettingsPage() {
           Studio & Store Settings
         </h1>
         <p className="text-xs text-[#6F6670] mt-0.5">
-          Configure official contact info, delivery rates, COD status, and store policies.
+          Configure official contact info, UPI QR payment details, delivery rates, and store policies.
         </p>
       </div>
 
@@ -177,21 +181,31 @@ export default function AdminSettingsPage() {
             </div>
           </div>
 
-          <div className="pt-2">
-            <label className="flex items-center gap-3 p-3 bg-[#FFFBF8] rounded-xl border border-[#E5DDE2] cursor-pointer">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            <div>
+              <label className="block font-bold text-[#43243F] mb-1">
+                UPI ID (for Fixed-Amount Checkout QR)
+              </label>
               <input
-                type="checkbox"
-                checked={settings.isCodEnabled}
-                onChange={(e) => setSettings({ ...settings, isCodEnabled: e.target.checked })}
-                className="accent-[#704568] w-4 h-4"
+                type="text"
+                value={settings.upiId}
+                onChange={(e) => setSettings({ ...settings, upiId: e.target.value })}
+                placeholder="e.g. munmunsoni05-1@okaxis"
+                className="w-full p-2.5 bg-[#FFFBF8] border border-[#E5DDE2] rounded-xl font-mono"
               />
-              <div>
-                <span className="font-bold text-[#43243F] block">Enable Cash on Delivery (COD)</span>
-                <span className="text-[11px] text-[#6F6670] block">
-                  Per blueprint rule, COD options remain strictly hidden until activated by the owner.
-                </span>
-              </div>
-            </label>
+            </div>
+            <div>
+              <label className="block font-bold text-[#43243F] mb-1">
+                UPI Payee / Account Holder Name
+              </label>
+              <input
+                type="text"
+                value={settings.upiPayeeName}
+                onChange={(e) => setSettings({ ...settings, upiPayeeName: e.target.value })}
+                placeholder="e.g. Munmun Soni"
+                className="w-full p-2.5 bg-[#FFFBF8] border border-[#E5DDE2] rounded-xl"
+              />
+            </div>
           </div>
         </div>
 

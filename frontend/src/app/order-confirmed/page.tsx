@@ -11,6 +11,7 @@ function OrderConfirmedContent() {
   const searchParams = useSearchParams();
   const orderNumber = searchParams.get("orderNumber") || "BC-ORDER";
   const phone = searchParams.get("phone") || "";
+  const utr = searchParams.get("utr") || "";
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-16 text-center space-y-6">
@@ -36,6 +37,12 @@ function OrderConfirmedContent() {
           <span className="text-[#6F6670]">Order Reference Number</span>
           <span className="font-mono font-bold text-sm text-[#704568]">{orderNumber}</span>
         </div>
+        {utr && (
+          <div className="flex justify-between items-center text-xs border-b border-gray-100 pb-2">
+            <span className="text-[#6F6670]">UPI Transaction ID / UTR</span>
+            <span className="font-mono font-semibold text-[#28734D]">{utr}</span>
+          </div>
+        )}
         <div className="flex justify-between items-center text-xs">
           <span className="text-[#6F6670]">Fulfilment Studio</span>
           <span className="font-medium text-[#43243F]">Jhansi, Uttar Pradesh</span>

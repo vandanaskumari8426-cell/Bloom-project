@@ -27,7 +27,8 @@ export const checkoutSchema = z.object({
       personalisation: z.record(z.string(), z.any()).optional(),
     })
   ).min(1, "Cart cannot be empty"),
-  paymentMethod: z.enum(["ONLINE", "COD"]),
+  paymentMethod: z.enum(["ONLINE"]),
+  upiTransactionId: z.string().trim().min(6, "Please enter a valid UPI Transaction ID / UTR").max(50).optional(),
   idempotencyKey: z.string().optional(),
 });
 

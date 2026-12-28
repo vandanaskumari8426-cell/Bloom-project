@@ -1,10 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ShieldCheck, Truck, CreditCard, Banknote, AlertCircle } from "lucide-react";
+import QRCode from "qrcode";
+import {
+  ArrowLeft,
+  ShieldCheck,
+  QrCode,
+  Copy,
+  Check,
+  Smartphone,
+  AlertCircle,
+} from "lucide-react";
 import Header from "@/components/storefront/Header";
 import Footer from "@/components/storefront/Footer";
 import { useCart } from "@/context/CartContext";
@@ -16,9 +25,18 @@ export default function CheckoutPage() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [loggedInCustomer, setLoggedInCustomer] = useState<any>(null);
+  const [copiedUpi, setCopiedUpi] = useState(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
-  // Form State
+  // Store payment & shipping settings (live from /api/v1/settings)
+  const [storeSettings, setStoreSettings] = useState({
+    upiId: "munmunsoni05-1@okaxis",
+    upiPayeeName: "Munmun Soni",
+    flatShippingRatePaise: 0,
+    freeShippingAbovePaise: 99900,
+  });
+
+  // Form State (Online UPI only — COD removed)
   const [formData, setFormData] = useState({
     customerName: "",
     customerPhone: "",
@@ -32,17 +50,33 @@ export default function CheckoutPage() {
     city: "",
     state: "Uttar Pradesh",
     postalCode: "",
-    paymentMethod: "ONLINE",
+    upiTransactionId: "",
   });
 
+  // Fetch store UPI & shipping settings
+  useEffect(() => {
+    fetch("/api/v1/settings")
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && json.data) {
+          setStoreSettings({
+            upiId: json.data.upiId || "munmunsoni05-1@okaxis",
+            upiPayeeName: json.data.upiPayeeName || "Munmun Soni",
+            flatShippingRatePaise: json.data.flatShippingRatePaise ?? 0,
+            freeShippingAbovePaise: json.data.freeShippingAbovePaise ?? 99900,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
   // Auto-populate customer info if logged in
-  React.useEffect(() => {
+  useEffect(() => {
     fetch("/api/v1/auth/me")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.type === "CUSTOMER" && data.data) {
           const c = data.data;
-          setLoggedInCustomer(c);
           const defaultAddr = c.addresses?.find((a: any) => a.isDefault) || c.addresses?.[0];
           setFormData((prev) => ({
             ...prev,
@@ -63,12 +97,58 @@ export default function CheckoutPage() {
       .catch(() => {});
   }, []);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  // Exact shipping & total calculation matching server
+  const shippingPaise =
+    storeSettings.freeShippingAbovePaise && subtotalPaise >= storeSettings.freeShippingAbovePaise
+      ? 0
+      : storeSettings.flatShippingRatePaise;
+  const totalPaise = subtotalPaise + shippingPaise;
+  const amountRupees = (totalPaise / 100).toFixed(2);
+
+  // Official NPCI UPI Deep Link locked to the exact cart total
+  const upiUri = `upi://pay?pa=${storeSettings.upiId.trim()}&pn=${encodeURIComponent(
+    storeSettings.upiPayeeName.trim()
+  )}&am=${amountRupees}&cu=INR&tn=${encodeURIComponent("BloomCraft Studio Order")}`;
+
+  // Generate crisp fixed-amount QR Code whenever amount or UPI settings change
+  useEffect(() => {
+    if (totalPaise <= 0) return;
+    let cancelled = false;
+    QRCode.toDataURL(upiUri, {
+      width: 280,
+      margin: 2,
+      errorCorrectionLevel: "M",
+      color: {
+        dark: "#261F26",
+        light: "#FFFFFF",
+      },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [upiUri, totalPaise]);
+
+  const handleCopyUpi = async () => {
+    try {
+      await navigator.clipboard.writeText(storeSettings.upiId);
+      setCopiedUpi(true);
+      setTimeout(() => setCopiedUpi(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
       [name]: value,
-      // sync recipient details if empty
       ...(name === "customerName" && !prev.recipientName ? { recipientName: value } : {}),
       ...(name === "customerPhone" && !prev.phoneE164 ? { phoneE164: value } : {}),
     }));
@@ -90,6 +170,12 @@ export default function CheckoutPage() {
 
     if (!formData.postalCode.match(/^[1-9][0-9]{5}$/)) {
       setError("Please enter a valid 6-digit Indian PIN code.");
+      return;
+    }
+
+    const cleanedUtr = formData.upiTransactionId.trim();
+    if (cleanedUtr.length < 6) {
+      setError("Please complete the UPI QR payment and enter your UPI Transaction ID / UTR (at least 6 characters).");
       return;
     }
 
@@ -118,7 +204,8 @@ export default function CheckoutPage() {
           quantity: item.quantity,
           personalisation: item.personalisation,
         })),
-        paymentMethod: formData.paymentMethod,
+        paymentMethod: "ONLINE" as const,
+        upiTransactionId: cleanedUtr,
       };
 
       const res = await fetch("/api/v1/checkout", {
@@ -134,7 +221,11 @@ export default function CheckoutPage() {
       }
 
       clearCart();
-      router.push(`/order-confirmed?orderNumber=${result.data.orderNumber}&phone=${formData.customerPhone}`);
+      router.push(
+        `/order-confirmed?orderNumber=${result.data.orderNumber}&phone=${encodeURIComponent(
+          formData.customerPhone
+        )}&utr=${encodeURIComponent(cleanedUtr)}`
+      );
     } catch (err: any) {
       setError(err.message || "An unexpected error occurred during checkout.");
     } finally {
@@ -175,9 +266,11 @@ export default function CheckoutPage() {
             <span>Continue Shopping</span>
           </Link>
           <h1 className="font-serif text-3xl font-bold text-[#43243F] mt-2">
-            Guest Checkout
+            Secure Checkout
           </h1>
-          <p className="text-xs text-[#6F6670]">No account required. Fast and safe direct ordering.</p>
+          <p className="text-xs text-[#6F6670]">
+            No account required. Instant fixed-amount UPI QR payment.
+          </p>
         </div>
 
         {error && (
@@ -189,7 +282,7 @@ export default function CheckoutPage() {
 
         <form onSubmit={handleCheckoutSubmit}>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            {/* Left Column: Customer & Delivery Address Form */}
+            {/* Left Column: Customer, Delivery Address & Fixed-Amount UPI QR */}
             <div className="lg:col-span-7 space-y-8">
               {/* 1. Contact Information */}
               <div className="bg-white p-6 rounded-2xl border border-[#E5DDE2]/80 shadow-xs space-y-4">
@@ -336,55 +429,115 @@ export default function CheckoutPage() {
                 </div>
               </div>
 
-              {/* 3. Payment Method */}
-              <div className="bg-white p-6 rounded-2xl border border-[#E5DDE2]/80 shadow-xs space-y-4">
-                <h2 className="font-serif font-bold text-lg text-[#43243F] border-b border-gray-100 pb-2">
-                  3. Payment Method
-                </h2>
-                <div className="space-y-3">
-                  <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#704568] bg-[#F6E4EC]/30 cursor-pointer">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="ONLINE"
-                      checked={formData.paymentMethod === "ONLINE"}
-                      onChange={handleChange}
-                      className="accent-[#704568] mt-1"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <CreditCard className="w-4 h-4 text-[#704568]" />
-                        <span className="text-xs font-bold text-[#43243F]">
-                          Online Payment (UPI, Cards, NetBanking)
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#6F6670] mt-0.5">
-                        Instant confirmation via UPI, Debit/Credit Cards, or Net Banking.
-                      </p>
-                    </div>
-                  </label>
+              {/* 3. Online UPI Payment (Fixed-Amount QR Code — Online Only) */}
+              <div className="bg-white p-6 rounded-2xl border border-[#704568]/40 shadow-xs space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
+                  <div className="flex items-center gap-2">
+                    <QrCode className="w-5 h-5 text-[#704568]" />
+                    <h2 className="font-serif font-bold text-lg text-[#43243F]">
+                      3. Online Payment (UPI QR)
+                    </h2>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-[#F6E4EC] text-[#704568] text-xs font-bold">
+                    Fixed Amount: {formatPaise(totalPaise)}
+                  </span>
+                </div>
 
-                  <label className="flex items-start gap-3 p-3.5 rounded-xl border border-[#E5DDE2] bg-white hover:border-[#A64D78] cursor-pointer">
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="COD"
-                      checked={formData.paymentMethod === "COD"}
-                      onChange={handleChange}
-                      className="accent-[#704568] mt-1"
-                    />
+                <div className="flex flex-col sm:flex-row items-center gap-6 p-4 sm:p-5 rounded-2xl bg-[#FFFBF8] border border-[#E5DDE2]">
+                  {/* Dynamic Fixed-Amount QR Code */}
+                  <div className="flex flex-col items-center shrink-0">
+                    <div className="p-3 bg-white rounded-2xl border-2 border-[#704568]/20 shadow-sm">
+                      {qrDataUrl ? (
+                        <img
+                          src={qrDataUrl}
+                          alt={`UPI QR Code to pay ${formatPaise(totalPaise)} to ${storeSettings.upiPayeeName}`}
+                          width={200}
+                          height={200}
+                          className="w-48 h-48 sm:w-52 sm:h-52 object-contain"
+                        />
+                      ) : (
+                        <div className="w-48 h-48 sm:w-52 sm:h-52 flex items-center justify-center text-xs text-[#6F6670]">
+                          Generating QR...
+                        </div>
+                      )}
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#704568] mt-2">
+                      Scan with GPay • PhonePe • Paytm • BHIM
+                    </span>
+                  </div>
+
+                  {/* UPI Details & Mobile Pay Button */}
+                  <div className="flex-1 space-y-3 text-center sm:text-left w-full">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <Banknote className="w-4 h-4 text-[#704568]" />
-                        <span className="text-xs font-bold text-[#43243F]">
-                          Cash on Delivery (COD) / Direct UPI on Delivery
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-[#6F6670] mt-0.5">
-                        Subject to availability in your PIN code.
+                      <p className="text-[11px] uppercase tracking-wider text-[#A64D78] font-bold">
+                        Amount Auto-Locked in QR
+                      </p>
+                      <p className="font-serif text-2xl font-bold text-[#43243F]">
+                        {formatPaise(totalPaise)}
+                      </p>
+                      <p className="text-xs text-[#6F6670] mt-0.5">
+                        Payee: <strong className="text-[#43243F]">{storeSettings.upiPayeeName}</strong>
                       </p>
                     </div>
+
+                    {/* Copyable UPI ID */}
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 bg-white border border-[#E5DDE2] rounded-xl text-xs">
+                      <span className="font-mono font-medium text-[#43243F] truncate">
+                        {storeSettings.upiId}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyUpi}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-[#704568] hover:text-[#43243F] shrink-0 cursor-pointer"
+                      >
+                        {copiedUpi ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-[#28734D]" />
+                            <span className="text-[#28734D]">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Direct UPI App Deep Link for Mobile Users */}
+                    <a
+                      href={upiUri}
+                      className="w-full py-2.5 px-4 rounded-xl bg-[#F6E4EC] hover:bg-[#704568] text-[#704568] hover:text-white text-xs font-bold transition flex items-center justify-center gap-2"
+                    >
+                      <Smartphone className="w-4 h-4" />
+                      <span>Pay {formatPaise(totalPaise)} via UPI App</span>
+                    </a>
+
+                    <p className="text-[11px] text-[#6F6670]">
+                      Prepaid online orders only. Scanning this QR automatically fills the exact cart amount ({formatPaise(totalPaise)}).
+                    </p>
+                  </div>
+                </div>
+
+                {/* Required UPI Transaction ID / UTR Field */}
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#43243F]">
+                    UPI Transaction ID / UTR Number *
                   </label>
+                  <input
+                    type="text"
+                    name="upiTransactionId"
+                    required
+                    minLength={6}
+                    maxLength={50}
+                    placeholder="e.g. 436212345678 (Enter 12-digit UTR / UPI Ref ID after paying)"
+                    value={formData.upiTransactionId}
+                    onChange={handleChange}
+                    className="w-full text-xs p-3 bg-white border border-[#704568]/40 rounded-xl focus:outline-none focus:border-[#A64D78] font-mono"
+                  />
+                  <p className="text-[11px] text-[#6F6670]">
+                    After paying {formatPaise(totalPaise)} via the QR code above, copy the <strong>UPI Transaction ID / UTR</strong> from your payment receipt and enter it here to place your order.
+                  </p>
                 </div>
               </div>
             </div>
@@ -431,7 +584,7 @@ export default function CheckoutPage() {
                   ))}
                 </div>
 
-                {/* Subtotals & Server calculation info */}
+                {/* Subtotals */}
                 <div className="border-t border-[#E5DDE2] pt-4 space-y-2 text-xs">
                   <div className="flex justify-between text-[#6F6670]">
                     <span>Items Subtotal</span>
@@ -439,32 +592,36 @@ export default function CheckoutPage() {
                   </div>
                   <div className="flex justify-between text-[#6F6670]">
                     <span>Pan-India Delivery</span>
-                    <span className="text-[#28734D] font-semibold">FREE (Promotional)</span>
+                    {shippingPaise === 0 ? (
+                      <span className="text-[#28734D] font-semibold">FREE (Promotional)</span>
+                    ) : (
+                      <span className="font-semibold text-[#43243F]">{formatPaise(shippingPaise)}</span>
+                    )}
                   </div>
                   <div className="flex justify-between text-base font-bold text-[#43243F] pt-2 border-t border-gray-100">
-                    <span>Total Amount</span>
-                    <span className="text-[#704568]">{formatPaise(subtotalPaise)}</span>
+                    <span>Total Amount (UPI)</span>
+                    <span className="text-[#704568]">{formatPaise(totalPaise)}</span>
                   </div>
                 </div>
 
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full py-4 bg-[#704568] hover:bg-[#43243F] disabled:bg-gray-300 text-white font-medium rounded-full shadow-md hover:shadow-lg transition flex items-center justify-center gap-2"
+                  className="w-full py-4 bg-[#704568] hover:bg-[#43243F] disabled:bg-gray-300 text-white font-medium rounded-full shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {loading ? (
                     <span>Placing Your Order...</span>
                   ) : (
                     <>
                       <ShieldCheck className="w-4 h-4" />
-                      <span>Confirm & Place Order</span>
+                      <span>Confirm & Place Order • {formatPaise(totalPaise)}</span>
                     </>
                   )}
                 </button>
 
                 <div className="text-[11px] text-[#6F6670] text-center space-y-1">
-                  <p>🔒 256-bit Secure checkout • Server verified prices</p>
-                  <p>You will receive an order confirmation & SMS/WhatsApp notification.</p>
+                  <p>🔒 100% Prepaid UPI Checkout • Exact cart amount locked in QR</p>
+                  <p>Our studio verifies your UTR and starts crafting right away.</p>
                 </div>
               </div>
             </div>
@@ -475,4 +632,3 @@ export default function CheckoutPage() {
     </div>
   );
 }
-

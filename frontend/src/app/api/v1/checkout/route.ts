@@ -22,27 +22,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { customerName, customerPhone, customerEmail, customerNote, shippingAddress, items, paymentMethod } = parsed.data;
+    const { customerName, customerPhone, customerEmail, customerNote, shippingAddress, items, paymentMethod, upiTransactionId } = parsed.data;
 
     await dbConnect();
 
-    // Fetch settings for shipping calculations and payment enablement
+    // Fetch settings for shipping calculations
     const settings = await BusinessSettings.findOne();
     const flatShipping = settings?.flatShippingRatePaise ?? 0;
     const freeShippingThreshold = settings?.freeShippingAbovePaise;
-    const isCodEnabled = settings?.isCodEnabled ?? false;
-
-    if (paymentMethod === "COD" && !isCodEnabled) {
-      return NextResponse.json(
-        {
-          error: {
-            code: "METHOD_NOT_ALLOWED",
-            message: "Cash on Delivery is currently disabled by store management",
-          },
-        },
-        { status: 400 }
-      );
-    }
 
     // 1. Transactional stock validation & price recalculation
     let calculatedSubtotalPaise = 0;
@@ -187,8 +174,8 @@ export async function POST(req: NextRequest) {
 
     // 4. Create immutable order
     const orderNumber = generateOrderNumber();
-    const orderStatus = paymentMethod === "COD" ? "PLACED" : "PENDING_PAYMENT";
-    const paymentStatus = paymentMethod === "COD" ? "COD_DUE" : "UNPAID";
+    const orderStatus = upiTransactionId ? "PLACED" : "PENDING_PAYMENT";
+    const paymentStatus = upiTransactionId ? "PENDING" : "UNPAID";
 
     const estimatedDispatchDate = new Date();
     estimatedDispatchDate.setDate(estimatedDispatchDate.getDate() + (maxPrepDays || 2));
@@ -209,25 +196,29 @@ export async function POST(req: NextRequest) {
       customerPhoneSnapshot: customerPhone,
       customerEmailSnapshot: customerEmail || undefined,
       customerNote,
+      upiTransactionId: upiTransactionId || undefined,
       estimatedDispatchDate,
       items: orderItemsToSnapshot,
       statusHistory: [
         {
           toStatus: orderStatus,
-          note: `Order created via website checkout with ${paymentMethod} payment`,
+          note: upiTransactionId
+            ? `Order placed via UPI QR payment (UTR: ${upiTransactionId})`
+            : `Order created via website checkout with UPI online payment`,
           createdAt: new Date(),
         },
       ],
     });
 
-    // 5. Create payment record / checkout reference
+    // 5. Create payment record / UPI QR checkout reference
     const payment = await Payment.create({
       orderId: order._id,
-      provider: paymentMethod === "COD" ? "COD" : "RAZORPAY_MOCK",
+      provider: "UPI_QR",
+      providerPaymentId: upiTransactionId || undefined,
       amountPaise: calculatedTotalPaise,
       currency: "INR",
-      status: paymentMethod === "COD" ? "AUTHORIZED" : "CREATED",
-      method: paymentMethod,
+      status: upiTransactionId ? "AUTHORIZED" : "CREATED",
+      method: "UPI",
     });
 
     return NextResponse.json(
@@ -240,14 +231,8 @@ export async function POST(req: NextRequest) {
           paymentStatus: order.paymentStatus,
           totalPaise: order.totalPaise,
           paymentMethod,
+          upiTransactionId: order.upiTransactionId,
           paymentId: payment._id,
-          // Provider reference for Razorpay client SDK integration
-          paymentCheckoutReference: {
-            orderId: `order_sim_${order.orderNumber}`,
-            amount: calculatedTotalPaise,
-            currency: "INR",
-            key: process.env.RAZORPAY_KEY_ID || "rzp_test_placeholder",
-          },
         },
       },
       { status: 201 }

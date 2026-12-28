@@ -343,6 +343,11 @@ function OrdersContent() {
                 {selectedOrder.customerEmailSnapshot && (
                   <p className="text-[#6F6670]">{selectedOrder.customerEmailSnapshot}</p>
                 )}
+                {selectedOrder.upiTransactionId && (
+                  <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#28734D]/10 text-[#28734D] font-mono font-bold text-[11px]">
+                    <span>UPI UTR: {selectedOrder.upiTransactionId}</span>
+                  </div>
+                )}
               </div>
               <div>
                 <h4 className="font-bold text-[#43243F] mb-1">Shipping Snapshot</h4>
