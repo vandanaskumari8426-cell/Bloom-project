@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Mail, MapPin, Heart } from "lucide-react";
 import { InstagramIcon } from "@/components/ui/Icons";
+import HiddenAdminTrigger from "@/components/storefront/HiddenAdminTrigger";
 
 export default function Footer() {
   return (
@@ -11,7 +12,9 @@ export default function Footer() {
           {/* Brand Col */}
           <div className="space-y-4 md:col-span-1">
             <div className="flex items-center gap-2">
-              <span className="text-2xl">🌸</span>
+              <HiddenAdminTrigger>
+                <span className="text-2xl">🌸</span>
+              </HiddenAdminTrigger>
               <span className="font-serif text-2xl font-bold tracking-tight text-white">
                 BloomCraft Studio
               </span>
@@ -137,7 +140,7 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Bottom copyright & Admin portal link */}
+        {/* Bottom copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#F6E4EC]/60">
           <p className="flex items-center gap-1">
             © {new Date().getFullYear()} BloomCraft Studio. Crafted with{" "}
@@ -150,10 +153,6 @@ export default function Footer() {
             <span>•</span>
             <Link href="/contact" className="hover:text-white transition">
               Contact
-            </Link>
-            <span>•</span>
-            <Link href="/admin/login" className="text-[#A64D78] hover:text-white transition font-medium">
-              Owner Dashboard →
             </Link>
           </div>
         </div>

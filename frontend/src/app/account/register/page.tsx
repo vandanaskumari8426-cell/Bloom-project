@@ -52,8 +52,8 @@ export default function AccountRegisterPage() {
       }
 
       window.location.href = "/account";
-    } catch (err: any) {
-      setError(err.message || "Failed to create account");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create account");
     } finally {
       setLoading(false);
     }
@@ -75,6 +75,19 @@ export default function AccountRegisterPage() {
             <p className="text-xs text-[#6F6670]">
               Save delivery addresses, track handcrafted orders, and review bespoke quotes in one place.
             </p>
+          </div>
+
+          {/* Tab switcher: Customer Sign In / Sign Up */}
+          <div className="flex bg-[#FFFBF8] p-1 rounded-2xl border border-[#E5DDE2]">
+            <Link
+              href="/account/login"
+              className="flex-1 py-2 text-xs font-bold rounded-xl transition text-center text-[#6F6670] hover:text-[#43243F]"
+            >
+              Sign In
+            </Link>
+            <span className="flex-1 py-2 text-xs font-bold rounded-xl text-center bg-[#704568] text-white shadow-xs">
+              Sign Up
+            </span>
           </div>
 
           {error && (

@@ -17,45 +17,39 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+interface AdminProfile {
+  name?: string;
+  role?: string;
+  email?: string;
+}
+
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const [admin, setAdmin] = useState<any>(null);
+  const [admin, setAdmin] = useState<AdminProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // If on login page, don't show the dashboard shell
-  const isLoginPage = pathname === "/admin/login";
-
   useEffect(() => {
-    if (isLoginPage) {
-      setLoading(false);
-      return;
-    }
-
     fetch("/api/v1/admin/me")
       .then((res) => res.json())
       .then((data) => {
         if (data.success) {
           setAdmin(data.data);
         } else {
-          router.push("/admin/login");
+          router.replace("/");
         }
       })
       .catch(() => {
-        router.push("/admin/login");
+        router.replace("/");
       })
       .finally(() => setLoading(false));
-  }, [pathname, isLoginPage, router]);
+  }, [pathname, router]);
 
   const handleLogout = async () => {
     await fetch("/api/v1/admin/auth/logout", { method: "POST" });
-    router.push("/account/login");
+    router.replace("/");
   };
-
-  if (isLoginPage) {
-    return <>{children}</>;
-  }
 
   if (loading) {
     return (
@@ -66,6 +60,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         </div>
       </div>
     );
+  }
+
+  if (!admin) {
+    return null;
   }
 
   const NAV_ITEMS = [

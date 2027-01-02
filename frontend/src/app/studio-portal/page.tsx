@@ -1,16 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Lock, Mail, ShieldCheck, AlertCircle, User, ArrowLeft, Store } from "lucide-react";
+import { Lock, Mail, ShieldCheck, AlertCircle, ArrowLeft } from "lucide-react";
 
-export default function AdminLoginPage() {
+export default function StudioPortalPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/v1/admin/me")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          router.replace("/admin");
+        }
+      })
+      .catch(() => {});
+  }, [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,8 +41,8 @@ export default function AdminLoginPage() {
       }
 
       router.push("/admin");
-    } catch (err: any) {
-      setError(err.message || "Failed to log in.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to log in.");
     } finally {
       setLoading(false);
     }
@@ -48,7 +59,7 @@ export default function AdminLoginPage() {
             BloomCraft Studio Admin
           </h1>
           <p className="text-xs text-[#6F6670]">
-            Secure owner & manager access portal
+            Secure owner &amp; manager access portal
           </p>
         </div>
 
@@ -104,37 +115,16 @@ export default function AdminLoginPage() {
           </button>
         </form>
 
-        {/* CUSTOMER LOGIN & STOREFRONT SWITCHER */}
-        <div className="pt-4 border-t border-[#E5DDE2] space-y-3 text-center text-xs">
-          <p className="text-[11px] text-[#6F6670]">
-            Looking for your orders or patron account?
-          </p>
+        <div className="pt-4 border-t border-[#E5DDE2] text-center text-xs">
           <Link
-            href="/account/login"
-            className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-xl border border-[#A64D78] bg-[#F6E4EC]/40 hover:bg-[#F6E4EC] text-[#704568] font-bold transition shadow-2xs"
+            href="/"
+            className="inline-flex items-center gap-1.5 text-[#6F6670] hover:text-[#43243F] font-medium transition"
           >
-            <User className="w-4 h-4 text-[#A64D78]" />
-            <span>Sign In as Customer / Patron →</span>
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Storefront</span>
           </Link>
-
-          <div className="flex items-center justify-between text-[11px] text-[#6F6670] pt-1">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 hover:text-[#43243F] font-medium transition"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Storefront</span>
-            </Link>
-            <Link
-              href="/account/register"
-              className="hover:text-[#A64D78] font-semibold transition"
-            >
-              Create Customer Account
-            </Link>
-          </div>
         </div>
       </div>
     </div>
   );
 }
-

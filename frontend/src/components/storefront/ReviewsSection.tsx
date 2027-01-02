@@ -7,21 +7,21 @@ const REVIEWS = [
     name: "Aditi S.",
     location: "Verified Customer • Jhansi",
     text: "“Absolutely beautiful and so neatly handmade! The pipe cleaner bouquet was beyond my expectations. 🌸”",
-    avatar: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435368/bloomcraft_products/j8ffsal2it4jj8hrm3z8.jpg",
+    avatar: "/images/avatars/aditi.jpg",
     rating: 5,
   },
   {
     name: "Riya M.",
     location: "Verified Customer • Lucknow",
     text: "“The quality and detailing are amazing. Perfect for anniversary gifting and never withers!”",
-    avatar: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435423/bloomcraft_products/hyok9g9w3ncnmhgranoj.jpg",
+    avatar: "/images/avatars/riya.jpg",
     rating: 5,
   },
   {
     name: "Neha K.",
     location: "Verified Customer • Delhi",
     text: "“Loved the custom order! Exactly how I imagined, with so much care, neat packaging, and creativity. ✨”",
-    avatar: "https://res.cloudinary.com/vy7wnxol/image/upload/v1798435425/bloomcraft_products/hktvynlbqlirbophy4et.jpg",
+    avatar: "/images/avatars/neha.jpg",
     rating: 5,
   },
 ];
@@ -70,6 +70,7 @@ export default function ReviewsSection() {
                     src={review.avatar}
                     alt={review.name}
                     fill
+                    sizes="40px"
                     className="object-cover"
                   />
                 </div>
